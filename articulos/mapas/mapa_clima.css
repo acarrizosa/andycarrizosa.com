@@ -1,0 +1,107 @@
+/* Interactive maps by period (clima_luces.qmd). Light page, dark map, like the static map of the flood. */
+.mapa-clima {
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --hairline: #e7e7e7;
+  --borde: #c2c2c2;
+  --ring: rgba(11, 11, 11, 0.10);
+  --wash: rgba(11, 11, 11, 0.05);
+  color: var(--text-primary); text-align: left;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0.5rem 0 1rem;
+}
+
+/* Quarto puts the link to the figure in its upper right corner, over the controls: here it goes beside the caption */
+.quarto-float.quarto-figure:has(.mapa-clima) > a.anchorjs-link { top: auto; bottom: 0.6em; }
+
+/* Controls: one row above the map */
+.mapa-clima .clima-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-bottom: 0.6rem; font-size: 0.875rem; }
+.mapa-clima .clima-campo { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--text-secondary); }
+.mapa-clima select {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--borde); border-radius: 6px; height: 2rem; padding: 0 0.4rem; max-width: 100%;
+}
+.mapa-clima .clima-ir { margin-left: auto; width: 12.5rem; }
+.mapa-clima .clima-capas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.mapa-clima .clima-capas legend {
+  float: left; width: auto; margin: 0 0.25rem 0 0; padding: 0;
+  font-size: 0.875rem; line-height: inherit; color: var(--text-secondary);
+}
+.mapa-clima .clima-capas label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; margin: 0; }
+.mapa-clima .clima-capas input { margin: 0; width: 1rem; height: 1rem; accent-color: #191919; cursor: pointer; }
+
+/* Legend: one box per layer shown */
+.mapa-clima .clima-leyenda { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.35rem; margin-bottom: 0.6rem; min-height: 3.7rem; font-size: 0.735rem; line-height: 1.25; }
+.mapa-clima .ley-caja { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; }
+.mapa-clima .ley-titulo { color: var(--text-secondary); white-space: pre-line; }
+.mapa-clima .ley-item { display: inline-flex; align-items: center; gap: 0.3rem; }
+.mapa-clima .ley-muestra { width: 14px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px var(--ring); }
+.mapa-clima .ley-barra { width: 12.2rem; margin: 0.25rem 0.3rem 0 0; }
+.mapa-clima .ley-color { height: 10px; border-radius: 3px; }
+.mapa-clima .ley-marcas { position: relative; height: 1.05rem; }
+.mapa-clima .ley-marcas span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mapa-clima .ley-marcas span:first-child { transform: none; }
+.mapa-clima .ley-marcas span:last-child { transform: translateX(-100%); }
+.mapa-clima .ley-circulo { background: rgba(51, 140, 237, 0.75); border-radius: 50%; flex: none; }
+
+/* Map */
+.mapa-clima .clima-marco { position: relative; width: 100%; margin: 0 auto; border-radius: 6px; background: #0e0e15; }
+.mapa-clima .clima-marco > canvas, .mapa-clima .clima-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 6px; margin: 0; }
+.mapa-clima .clima-svg { overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: pointer; }
+.mapa-clima.con-zoom .clima-svg { touch-action: none; }
+.mapa-clima.arrastrando .clima-svg { cursor: grabbing; }
+.mapa-clima .clima-nombres { pointer-events: none; }
+.mapa-clima .clima-unidad { fill: none; fill-rule: evenodd; stroke: none; pointer-events: fill; }
+.mapa-clima .clima-resalte { fill: none; stroke: #ffffff; stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mapa-clima .clima-zoom { position: absolute; top: 8px; right: 8px; display: inline-flex; gap: 0.25rem; }
+.mapa-clima .clima-zoom button {
+  font: inherit; font-size: 0.875rem; line-height: 1; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--borde); border-radius: 6px;
+  min-width: 2rem; height: 2rem; padding: 0 0.6rem; cursor: pointer;
+}
+.mapa-clima .clima-zoom button:hover { background: #f1f1f1; }
+.mapa-clima .clima-zoom button:disabled { color: #9c9c9c; cursor: default; background: var(--surface-1); }
+.mapa-clima .clima-escala { position: absolute; left: 8px; bottom: 8px; padding: 0.2rem 0.45rem 0.35rem; border-radius: 6px; background: rgba(14, 14, 21, 0.72); pointer-events: none; }
+.mapa-clima .clima-escala div {
+  box-sizing: border-box; color: #ffffff; font-size: 0.72rem; line-height: 1.2; text-align: center; white-space: nowrap; padding-bottom: 2px;
+  border: solid #ffffff; border-width: 0 1.5px 1.5px;
+}
+.mapa-clima .clima-aviso { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.875rem; pointer-events: none; }
+
+/* Tooltip: values lead (strong), labels follow (secondary) */
+.mapa-clima .clima-tooltip {
+  position: absolute; z-index: 20; pointer-events: none; box-sizing: border-box;
+  width: 17.5rem; max-width: 100%; padding: 0.6rem 0.75rem; background: var(--surface-1); border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--ring), 0 6px 20px rgba(0, 0, 0, 0.35); font-size: 0.8125rem; line-height: 1.35;
+}
+.mapa-clima .clima-tooltip[hidden] { display: none; }
+.mapa-clima .tip-titulo { font-weight: 600; font-size: 0.9375rem; }
+.mapa-clima .tip-sub { color: var(--text-secondary); margin-bottom: 0.3rem; }
+.mapa-clima .tip-linea { color: var(--text-secondary); }
+.mapa-clima .tip-linea strong { color: var(--text-primary); font-weight: 600; }
+.mapa-clima table.tip-tabla { width: 100%; border-collapse: collapse; margin: 0.45rem 0 0; font-size: 0.75rem; line-height: 1.25; }
+.mapa-clima table.tip-tabla th, .mapa-clima table.tip-tabla td { border: 0; padding: 0.08rem 0.35rem; background: none; }
+.mapa-clima table.tip-tabla th { font-weight: 400; color: var(--text-secondary); text-align: left; white-space: nowrap; }
+.mapa-clima table.tip-tabla thead th { border-bottom: 1px solid var(--hairline); padding-bottom: 0.12rem; }
+.mapa-clima table.tip-tabla thead th + th, .mapa-clima table.tip-tabla td { text-align: right; }
+.mapa-clima table.tip-tabla td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mapa-clima table.tip-tabla .tip-actual > * { background: #efefef; color: var(--text-primary); font-weight: 600; }
+
+/* Notes and table view */
+.mapa-clima .clima-nota { margin: 0.4rem 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.mapa-clima .clima-nota:empty { display: none; }
+.mapa-clima details.clima-tabla { margin-top: 0.5rem; font-size: 0.875rem; }
+.mapa-clima details.clima-tabla summary { cursor: pointer; }
+.mapa-clima .clima-tabla-scroll { max-height: 28rem; overflow: auto; margin-top: 0.4rem; border-top: 1px solid var(--hairline); }
+.mapa-clima .clima-tabla table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; margin: 0; }
+.mapa-clima .clima-tabla th, .mapa-clima .clima-tabla td { padding: 0.2rem 0.5rem; border-bottom: 1px solid var(--hairline); text-align: left; background: var(--surface-1); }
+.mapa-clima .clima-tabla thead th { position: sticky; top: 0; z-index: 1; vertical-align: bottom; }
+.mapa-clima .clima-tabla th button { font: inherit; font-weight: 600; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.mapa-clima .clima-tabla td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .mapa-clima .clima-campo { width: 100%; }
+  .mapa-clima .clima-campo select { flex: 1; min-width: 0; }
+  .mapa-clima .clima-ir { margin-left: 0; width: 100%; }
+}
